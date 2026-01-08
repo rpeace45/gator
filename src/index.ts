@@ -1,6 +1,5 @@
-import { readConfig } from "./config";
-import { CommandRegistry, registerCommand, handlerLogin, runCommand } from "./commands";
-import { exit } from "node:process";
+import { CommandRegistry, registerCommand, runCommand } from "./commands/commandManager";
+import { handlerLogin } from "./commands/users";
 
 function main() {
 	const cmdReg: CommandRegistry = {};
