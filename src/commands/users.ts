@@ -1,3 +1,4 @@
+import { createUser, getUserByName } from "src/lib/db/queries/users";
 import { setUser } from "../config";
 
 export async function handlerLogin(cmdName: string, ...args: string[]) {
@@ -5,7 +6,30 @@ export async function handlerLogin(cmdName: string, ...args: string[]) {
         throw new Error(`Missing username\nUsage: ${cmdName} <name>`);
     }
 
-    setUser(args[0]);
+    const existingUser = await getUserByName(args[0]);
+    if (!existingUser) {
+        throw new Error(`User '${args[0]}' not found`);   
+    }
 
+    setUser(existingUser.name);
     console.log(`Success! User set to ${args[0]}.`);
+}
+
+export async function handlerRegister(cmdName: string, ...args: string[]) {
+    if (args.length === 0) {
+        throw new Error(`Missing username\nUsage: ${cmdName} <name>`);
+    }
+
+    const existingUser = await getUserByName(args[0]);
+    if (existingUser) {
+        console.log(existingUser);
+        throw new Error(`Username '${args[0]}' already taken`)
+    } else {
+        const user = await createUser(args[0]);
+        setUser(user.name);
+        console.log('User created successfully');
+        for (const [key, val] of Object.entries(user)) {
+            console.log(`${key}: ${val}`);
+        }
+    }
 }
