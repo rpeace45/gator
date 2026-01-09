@@ -8,6 +8,6 @@ export function registerCommand(registry: CommandRegistry, cmdName: string, hand
 export async function runCommand(registry: CommandRegistry, cmdName: string, ...args: string[]) {
     const cmd = registry[cmdName];
 
-    cmd(cmdName, ...args);
+    await cmd(cmdName, ...args);
 }
 
