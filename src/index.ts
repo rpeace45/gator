@@ -1,9 +1,10 @@
 import { CommandRegistry, registerCommand, runCommand } from "./commands/commandManager";
-import { handlerLogin } from "./commands/users";
+import { handlerLogin, handlerRegister } from "./commands/users";
 
 async function main() {
 	const cmdReg: CommandRegistry = {};
 	registerCommand(cmdReg, 'login', handlerLogin);
+	registerCommand(cmdReg, 'register', handlerRegister);
 
 	const input = process.argv.slice(2);
 
@@ -19,9 +20,9 @@ async function main() {
 		await runCommand(cmdReg, cmd, ...cmdArgs);
 	} catch (error) {
 		if (error instanceof Error) {
-			console.error(`Error running command ${cmd}:`, error.message);
+			console.error(`Error running command '${cmd}':`, error.message);
 		} else {
-			console.error(`Error running ${cmd}: ${error}`);
+			console.error(`Error running '${cmd}': ${error}`);
 		}
 		process.exit(1);
 	}
