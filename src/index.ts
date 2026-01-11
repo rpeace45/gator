@@ -1,7 +1,7 @@
 import { CommandRegistry, registerCommand, runCommand } from "./commands/commandManager";
 import { handlerGetUsers, handlerLogin, handlerRegister } from "./commands/users";
 import { handlerReset } from "./commands/reset";
-import { handlerAddFeed, handlerAgg } from "./commands/rss";
+import { handlerAddFeed, handlerAgg } from "./commands/feeds";
 
 async function main() {
 	const cmdReg: CommandRegistry = {};
