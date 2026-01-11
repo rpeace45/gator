@@ -1,4 +1,5 @@
 import { XMLParser } from "fast-xml-parser";
+import { Feed, User } from "./db/schema";
 
 type RSSFeed = {
     channel: {
@@ -70,4 +71,9 @@ export async function fetchFeed(feedUrl: string) {
     }
 
     return rss;
+}
+
+export async function printFeed(feed: Feed, user: User) {
+    console.log(user);
+    console.log(feed);
 }
