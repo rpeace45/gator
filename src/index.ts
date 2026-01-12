@@ -1,7 +1,7 @@
 import { CommandRegistry, registerCommand, runCommand } from "./commands/commandManager";
 import { handlerGetUsers, handlerLogin, handlerRegister } from "./commands/users";
 import { handlerReset } from "./commands/reset";
-import { handlerAddFeed, handlerAgg } from "./commands/feeds";
+import { handlerAddFeed, handlerAgg, handlerFeeds } from "./commands/feeds";
 
 async function main() {
 	const cmdReg: CommandRegistry = {};
@@ -11,6 +11,7 @@ async function main() {
 	registerCommand(cmdReg, 'users', handlerGetUsers);
 	registerCommand(cmdReg, 'agg', handlerAgg);
 	registerCommand(cmdReg, 'addfeed', handlerAddFeed);
+	registerCommand(cmdReg, 'feeds', handlerFeeds);
 
 	const input = process.argv.slice(2);
 

@@ -1,7 +1,7 @@
 import { readConfig } from "src/config";
 import { fetchFeed, printFeed } from "../lib/rss";
-import { getUserByName } from "src/lib/db/queries/users";
-import { createFeed } from "src/lib/db/queries/feeds";
+import { getUserById, getUserByName } from "src/lib/db/queries/users";
+import { createFeed, getAllFeeds } from "src/lib/db/queries/feeds";
 
 export async function handlerAgg(cmdName: string, ...args: string[]) {
     const feed = await fetchFeed('https://www.wagslane.dev/index.xml');
@@ -28,4 +28,25 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
     }
 
     printFeed(feed, user);
+}
+
+export async function handlerFeeds(_: string) {
+    const feeds = await getAllFeeds();
+
+    if (feeds.length === 0) {
+        console.log('No feeds found');
+        return;
+    }
+
+    for (const feed of feeds) {
+        const user = await getUserById(feed.userId);
+        if (!user) {
+            throw new Error(`Failed to find user for feed ${feed.id}`);
+        }
+        
+        console.log(feed.name);
+        console.log(feed.url);
+        console.log(user.name);
+        console.log('===============');
+    }
 }
