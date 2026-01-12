@@ -29,6 +29,13 @@
       "when": 1768220650087,
       "tag": "0003_naive_excalibur",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1768222958496,
+      "tag": "0004_true_calypso",
+      "breakpoints": true
     }
   ]
 }
