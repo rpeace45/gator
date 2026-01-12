@@ -8,6 +8,12 @@ export async function createFeed(name: string, url: string, userId: string) {
         url,
         userId,
     }).returning();
-    
+
+    return result;
+}
+
+export async function getAllFeeds() {
+    const result = await db.select().from(feeds);
+
     return result;
 }
