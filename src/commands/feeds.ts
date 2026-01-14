@@ -1,26 +1,21 @@
-import { readConfig } from "src/config";
 import { fetchFeed, printFeed } from "../lib/rss";
-import { getUserById, getUserByName } from "src/lib/db/queries/users";
+import { getUserById } from "src/lib/db/queries/users";
 import { createFeed, createFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds";
+import { User } from "src/lib/db/schema";
 
-export async function handlerAgg(cmdName: string, ...args: string[]) {
+export async function handlerAgg(_: string) {
     const feed = await fetchFeed('https://www.wagslane.dev/index.xml');
 
     console.log(feed);
 }
 
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 2) {
         throw new Error(`Missing 1 or more args\nUsage: ${cmdName} <name> <url>`);
     }
 
     const name = args[0];
     const url = args[1];
-    const config = readConfig();
-    const user = await getUserByName(config.currentUserName);
-    if (!user) {
-        throw new Error('User not found');
-    }
 
     const feed = await createFeed(name, url, user.id);
     if (!feed) {
@@ -52,17 +47,12 @@ export async function handlerFeeds(_: string) {
     }
 }
 
-export async function handlerFollow(cmdName: string, ...args: string[]) {
+export async function handlerFollow(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 1) {
         throw new Error(`Incorrect args\nUsage: ${cmdName} <url>`);
     }
 
     const url = args[0];
-    const config = readConfig();
-    const user = await getUserByName(config.currentUserName);
-    if (!user) {
-        throw new Error(`User ${config.currentUserName} not found`);
-    }
     
     const feed = await getFeedByUrl(url);
     if (!feed) {
@@ -79,13 +69,7 @@ export async function handlerFollow(cmdName: string, ...args: string[]) {
     console.log(`User: ${user.name}`);
 }
 
-export async function handlerFollowing(_: string) {
-    const config = readConfig();
-    const user = await getUserByName(config.currentUserName);
-    if (!user) {
-        throw new Error(`User ${config.currentUserName} not found`);
-    }
-
+export async function handlerFollowing(_: string, user: User) {
     const feeds = await getFeedFollowsForUser(user.id);
     if (feeds.length === 0) {
         console.log('No feed follows found for this user');
