@@ -23,6 +23,7 @@ export async function handlerAddFeed(cmdName: string, user: User, ...args: strin
     }
 
     await createFeedFollow(user.id, feed.id);
+    console.log(`Success! Feed created and followed by ${user.name}`);
     printFeed(feed, user);
 }
 
