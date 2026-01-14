@@ -1,6 +1,6 @@
 import { fetchFeed, printFeed } from "../lib/rss";
 import { getUserById } from "src/lib/db/queries/users";
-import { createFeed, createFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds";
+import { createFeed, createFeedFollow, deleteFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds";
 import { User } from "src/lib/db/schema";
 
 export async function handlerAgg(_: string) {
@@ -67,6 +67,25 @@ export async function handlerFollow(cmdName: string, user: User, ...args: string
     console.log('Follow created:')
     console.log(`Feed: ${feed.name}`);
     console.log(`User: ${user.name}`);
+}
+
+export async function handlerUnfollow(cmdName: string, user: User, ...args: string[]) {
+    if (args.length !== 1) {
+        throw new Error(`Incorrect args\nUsage: ${cmdName} <url>`);
+    }
+
+    const url = args[0];
+    const feed = await getFeedByUrl(url);
+    if (!feed) {
+        throw new Error(`Feed ${url} not found`);
+    }
+
+    const result = await deleteFeedFollow(user.id, feed.id);
+    if (!result) {
+        throw new Error(`Failed to unfollow ${url}`);
+    }
+
+    console.log(`Success! Feed ${url} unfollowed`);
 }
 
 export async function handlerFollowing(_: string, user: User) {
