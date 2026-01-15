@@ -1,5 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
+import { getNextFeedToFetch, markFeedFetched } from "./db/queries/feeds";
 
 type RSSFeed = {
     channel: {
@@ -73,7 +74,56 @@ export async function fetchFeed(feedUrl: string) {
     return rss;
 }
 
+export async function scrapeFeeds() {
+    const nextFeed = await getNextFeedToFetch();
+    if (!nextFeed) {
+        throw new Error('No feeds to fetch');
+    }
+
+    await markFeedFetched(nextFeed.id);
+
+    const feed = await fetchFeed(nextFeed.url);
+
+    for (const item of feed.channel.item) {
+        console.log(item.title);
+    }
+
+    console.log('======================');
+}
+
 export async function printFeed(feed: Feed, user: User) {
     console.log(user);
     console.log(feed);
+}
+
+export function parseDuration(durationStr: string): number {
+    const regex = /^(\d+)(ms|s|m|h)$/;
+    const match = durationStr.match(regex);
+    if (!match) {
+        throw new Error('Invalid time signature');
+    }
+
+    const timeSig = match[2];
+    const duration = Number(match[1]);
+
+    let msDuration: number;
+
+    switch (timeSig) {
+        case 'ms':
+            msDuration = duration;
+            break;
+        case 's':
+            msDuration = duration * 1000;
+            break;
+        case 'm':
+            msDuration = duration * 60 * 1000;
+            break;
+        case 'h':
+            msDuration = duration * 60 * 60 * 1000;
+            break;
+        default:
+            throw new Error('No time signature');
+    }
+
+    return msDuration;
 }
