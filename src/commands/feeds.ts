@@ -1,12 +1,31 @@
-import { fetchFeed, printFeed } from "../lib/rss";
+import { fetchFeed, parseDuration, printFeed, scrapeFeeds } from "../lib/rss";
 import { getUserById } from "src/lib/db/queries/users";
 import { createFeed, createFeedFollow, deleteFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds";
 import { User } from "src/lib/db/schema";
 
-export async function handlerAgg(_: string) {
-    const feed = await fetchFeed('https://www.wagslane.dev/index.xml');
+export async function handlerAgg(cmdName: string, ...args: string[]) {
+    if (args.length !== 1) {
+        throw new Error(`Incorrect args\nUsage: ${cmdName} <duration>`);
+    }
 
-    console.log(feed);
+    const durationStr = args[0];
+    const duration = parseDuration(durationStr);
+
+    console.log(`Fetching feeds every ${durationStr}`);
+
+    scrapeFeeds().catch(handleError);
+
+    const interval = setInterval(() => {
+        scrapeFeeds().catch(handleError);
+    }, duration);
+
+    await new Promise<void>((resolve) => {
+        process.on("SIGINT", () => {
+            console.log("Shutting down feed aggregator...");
+            clearInterval(interval);
+            resolve();
+        });
+    });
 }
 
 export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
@@ -100,4 +119,10 @@ export async function handlerFollowing(_: string, user: User) {
     for (const feed of feeds) {
         console.log(`- ${feed.feedName}`);
     }
+}
+
+function handleError(err: unknown) {
+    console.error(
+        `Error scraping feeds: ${err instanceof Error ? err.message : err}`,
+    );
 }
