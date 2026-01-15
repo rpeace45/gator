@@ -36,6 +36,13 @@
       "when": 1768222958496,
       "tag": "0004_true_calypso",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1768478278537,
+      "tag": "0005_fearless_sunset_bain",
+      "breakpoints": true
     }
   ]
 }
