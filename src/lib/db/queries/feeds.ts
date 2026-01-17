@@ -82,6 +82,7 @@ export async function deleteFeedFollow(userId: string, feedId: string) {
 
 export async function getFeedFollowsForUser(userId: string) {
     const result = await db.select({
+        feedId: feeds.id,
         feedName: feeds.name,
     }).from(feed_follows)
         .innerJoin(feeds, eq(feeds.id, feed_follows.feedId))
