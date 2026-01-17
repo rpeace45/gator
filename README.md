@@ -1,0 +1,1 @@
+A local, multi-user CLI XML/RSS feed aggregator, called 'gator'.
