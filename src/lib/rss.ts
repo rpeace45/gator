@@ -1,6 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { Feed, User } from "./db/schema";
 import { getNextFeedToFetch, markFeedFetched } from "./db/queries/feeds";
+import { createPost } from "./db/queries/posts";
 
 type RSSFeed = {
     channel: {
@@ -85,10 +86,16 @@ export async function scrapeFeeds() {
     const feed = await fetchFeed(nextFeed.url);
 
     for (const item of feed.channel.item) {
-        console.log(item.title);
+        await createPost({
+            url: item.link,
+            feedId: nextFeed.id,
+            title: item.title,
+            description: item.description,
+            publishedAt: new Date(item.pubDate),
+        });
     }
 
-    console.log('======================');
+    console.log(`${feed.channel.item.length} posts retrieved successfully`);
 }
 
 export async function printFeed(feed: Feed, user: User) {
